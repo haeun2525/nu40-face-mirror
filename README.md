@@ -19,6 +19,13 @@
 
 **웹캠 영상은 브라우저 밖으로 절대 나가지 않는다.** 어디에도 업로드하지 않는다.
 
+**보드 없이도 웹페이지만으로 논다.** 표정 미션 9개와 OLED 미리보기는 브라우저만 있으면 된다.
+
+→ **https://nu40-face-mirror.vercel.app** (설치 없이 바로. 크롬·엣지·사파리 · 폰도 됨)
+
+보드는 여기에 얹는 부분이다. 웹 화면이 만든 숫자를 USB 로 보내 손바닥만 한 OLED 에 같은 얼굴을 그린다.
+그 연결은 **Web Serial 이라 크롬·엣지(데스크톱)에서만** 된다.
+
 ---
 
 ## 1. 배선 (NUCODE NU40 DK / NU40-B-Dev02, nRF52840)
@@ -71,6 +78,37 @@ python3 serve.py
   크롬이 카메라 권한을 거부하고, 얼굴 인식 도구를 인터넷에서 받아오는 것도 막힌다.
   반드시 위처럼 `http://localhost:8000` 으로 열어야 한다.
 - `python3` 은 맥에 기본으로 깔려 있다. 따로 설치할 필요 없다.
+
+---
+
+## 3-1. 공개 주소와 화면 크기
+
+배포본은 `web/` 폴더 하나를 그대로 올린 것이다. 빌드가 없다.
+
+```bash
+vercel deploy --cwd web --prod        # → https://nu40-face-mirror.vercel.app
+```
+
+**카메라는 https 아니면 안 켜진다.** 로컬은 `localhost` 라 예외로 허용된다.
+`file://` 로 열면 자바스크립트 모듈도 못 불러온다 — 반드시 서버로 열 것.
+
+**CSS 를 건드렸으면 `/check.html` 을 돌릴 것.** 320~1440 열세 폭을 iframe 에 띄워
+가로넘침 · 겹침 · 덮여서 안 눌리는 것 · 손가락 크기(40px 미만) · 웹캠칸이 납작해지는 것을 자동으로 잡는다.
+
+```bash
+cd web && python3 serve.py
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new \
+  --use-fake-ui-for-media-stream --use-fake-device-for-media-stream \
+  --virtual-time-budget=240000 --dump-dom http://localhost:8000/check.html | grep -o 'RESULT_JSON{.*'
+```
+
+* 헤드리스 크롬은 레이아웃 뷰포트가 500px 밑으로 안 내려간다. 그래서 검사 페이지가 iframe 안에 띄워 잰다
+* 헤드리스는 늘 `hover: hover` 라 **터치 전용 규칙은 검사에 안 걸린다.** 그래서 좁은 화면 배치를
+  `@media (max-width: 900px), (hover: none)` 로 폭 조건과 한 덩어리로 묶어 뒀다 — 갈라 쓰지 말 것
+* 900px 이상에서 뜨는 '작은버튼' 은 그냥 둔다. 마우스로 누르는 화면이다
+* `/shot.html` 은 같은 방식으로 폰 폭 화면을 눈으로 보는 페이지다
+* 좁은 화면에서는 `#touchBar`(이전 · 처음부터 · 다음)가 키보드 ←→R 을 대신한다.
+  **이 규칙은 미디어쿼리보다 앞에 둬야 한다** — 뒤에 두면 우선순위가 같아서 나중 것이 이겨 계속 숨는다
 
 ---
 
@@ -394,6 +432,8 @@ firmware/nu40_face/nu40_face.ino   펌웨어 본체
 firmware/nu40_face/characters.h    (웹에서 내보낸 생성물 — 손대지 말 것)
 firmware/nu40_face/render.h        보드 쪽 렌더러 (render.js 와 한 쌍)
 
+web/check.html             화면 크기별 자동 검사 (위 3-1 참고)
+web/shot.html              폰 폭 화면을 눈으로 보는 페이지
 tools/i2c_scan/            OLED 주소 스캔 + 핀 매핑 출력
 tools/preview.mjs          캐릭터를 PNG 로 한눈에 뽑기
 tools/parity/              웹과 펌웨어 그림이 같은지 대조

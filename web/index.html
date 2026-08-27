@@ -3,7 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NU40 얼굴 미러</title>
+<title>NU40 얼굴 미러 — 표정 따라하는 픽셀 냥이</title>
+<meta name="description" content="웹캠으로 내 표정을 읽어 픽셀 냥이가 그대로 따라 합니다. 설치 없이 브라우저에서 바로. 영상은 밖으로 나가지 않습니다.">
+<meta property="og:title" content="NU40 얼굴 미러 — 표정 따라하는 픽셀 냥이">
+<meta property="og:description" content="웹캠으로 내 표정을 읽어 픽셀 냥이가 그대로 따라 합니다. 설치 없이 브라우저에서 바로.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%B1%3C/text%3E%3C/svg%3E">
 <style>
   :root {
     --bg: #0b0e14; --panel: #141924; --line: #232a3a;
@@ -166,6 +171,49 @@
   #shootGauge i { display: block; height: 100%; width: 0%; background: var(--on); transition: width .08s linear; }
   #shootGauge.pass i { background: var(--ok); }
   #shootCount { font-size: 21px; color: var(--dim); }
+
+  /* 키보드 대신 누르는 줄. 좁은 화면에서만 나온다 */
+  #touchBar { display: none; gap: 8px; flex: 0 0 auto; }
+  #touchBar button { flex: 1; min-height: 44px; font-size: 13px; }
+  body.shoot #touchBar { display: none !important; }
+  /* ── 폰·좁은 창 (여기부터 아래로 쌓는다) ──────────────────────────
+     기본 배치는 "한 화면에 다 들어가게" 세로를 고정해 두는데, 폰에서는 그러면
+     아무것도 안 보인다. 좁아지면 스크롤을 허용하고 한 줄씩 쌓는다.
+     터치 조건(hover: none)만으로 가르지 않는다 — 헤드리스 크롬은 늘 hover 라
+     터치 전용으로 두면 검사에 안 걸린다. 폭 조건과 한 덩어리로 묶어 둘 것. */
+  @media (max-width: 900px), (hover: none) {
+    html, body { height: auto; overflow: visible; overflow-x: hidden; }
+    body { font-size: 15px; }
+    .wrap { height: auto; max-width: 100%; padding: 8px; gap: 8px; }
+
+    #mission { flex-wrap: wrap; gap: 10px 12px; padding: 10px 12px; }
+    #memoji { width: 84px; height: 84px; flex: 0 0 84px; font-size: 54px; }
+    #mInfo { flex: 1 1 170px; }
+    #mName { font-size: 21px; }
+    #mHint { font-size: 12.5px; }
+    #barGrid { order: 3; width: 100%; }
+    #connectBtn { order: 4; width: 100%; min-height: 44px; }
+
+    /* 위아래로 쌓는다. 이때 카드는 높이를 화면에서 못 받으므로 스스로 정해야 한다 */
+    #stage { grid-template-columns: 1fr; gap: 8px; }
+    .fit { display: block; }
+    #camBox { width: 100%; height: auto; aspect-ratio: 4/3; }
+    #oled { width: 100%; height: auto; max-height: none; }
+    #chars { flex-wrap: wrap; }
+    #chars button { flex: 1 1 42%; min-height: 44px; }
+
+    #status { font-size: 12px; }
+    #status .hint { display: none; }        /* 키보드 안내 — 폰에는 키보드가 없다 */
+    #status button { min-height: 44px; }
+    #exportBtn { display: none; }           /* 펌웨어용. 폰에서 받아 봐야 쓸 데가 없다 */
+    #memojiNote { display: none; }          /* 맥 폴더에 PNG 넣는 안내다. 폰에서는 할 수 없다 */
+
+    #touchBar { display: flex; }            /* ← 키보드 대신 누를 것 */
+
+    #memojiHow { max-width: 92vw; max-height: 78vh; overflow: auto; }
+    #check span { font-size: 40vmin; }
+    #done { max-width: 88vw; padding: 20px 24px; font-size: 16px; }
+  }
 </style>
 </head>
 <body>
@@ -191,6 +239,13 @@
     <button id="connectBtn" class="primary">🔌 보드 연결</button>
   </div>
 
+
+  <!-- 키보드가 없는 화면에서 미션을 넘기는 줄 (좁을 때만 보인다) -->
+  <div id="touchBar">
+    <button id="tPrev">← 이전</button>
+    <button id="tReset">처음부터</button>
+    <button id="tNext">다음 →</button>
+  </div>
   <!-- ───────────── 웹캠 + OLED 미리보기 ───────────── -->
   <div id="stage">
     <div class="card">
@@ -417,7 +472,7 @@ function showMission() {
   if (!m) {
     $('done').style.display = 'block';
     $('done').innerHTML = `9개 표정 전부 성공! <b>${runner.elapsed}초</b><br>`
-      + `<span style="color:#8b95a8;font-size:14px">R 을 누르면 다시 시작합니다</span>`;
+      + `<span style="color:#8b95a8;font-size:14px">R 또는 ‘처음부터’ 를 누르면 다시 시작합니다</span>`;
     $('mName').textContent = '완료!';
     $('mHint').textContent = 'R = 처음부터';
     $('memoji').textContent = '🎉';
@@ -462,6 +517,13 @@ addEventListener('keydown', (e) => {
     document.body.classList.toggle('shoot');
   }
 });
+
+
+// ── 키보드 대신 누르는 버튼 (좁은 화면) ──────────────────────────────
+// 미션은 표정이 통과하면 저절로 넘어간다. 이 버튼들은 건너뛰기·되돌리기용이다.
+$('tNext').onclick = () => { if (!runner.done) { runner.next(); showMission(); toast('다음 표정으로'); } };
+$('tPrev').onclick = () => { if (runner.index > 0) { runner.prev(); showMission(); toast('이전 표정으로'); } };
+$('tReset').onclick = () => { runner.reset(); showMission(); toast('처음부터 다시 시작'); };
 
 // ── 시작 ─────────────────────────────────────────────────────────────
 (async function start() {

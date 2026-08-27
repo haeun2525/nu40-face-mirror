@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>check</title>
+<style>body{font:12px monospace;background:#111;color:#eee;margin:0}iframe{border:0;display:block}</style>
+</head><body>
+<div id="host"></div>
+<script>
+const SIZES = [[320,568],[360,640],[375,667],[390,844],[412,915],[430,932],[540,720],[768,1024],[820,1180],[912,1368],[1024,768],[1280,800],[1440,900]];
+const out = {};
+function rects(doc){
+  const pick = (sel) => Array.from(doc.querySelectorAll(sel));
+  const els = pick('button, video, canvas, #mission, #memoji, #mInfo, #barGrid, #status, #touchBar, .card, #stage, .wrap');
+  return els.map(e => ({ tag: e.id || e.className || e.tagName, r: e.getBoundingClientRect(), el: e }));
+}
+function overlap(a,b){
+  const x = Math.min(a.right,b.right)-Math.max(a.left,b.left);
+  const y = Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);
+  return (x>2 && y>2) ? [Math.round(x),Math.round(y)] : null;
+}
+async function run(){
+  for (const [w,h] of SIZES){
+    const f = document.createElement('iframe');
+    f.width = w; f.height = h; f.src = 'index.html?check=1';
+    document.getElementById('host').appendChild(f);
+    await new Promise(r => { f.onload = r; setTimeout(r, 6000); });
+    await new Promise(r => setTimeout(r, 2500));
+    const d = f.contentDocument, win = f.contentWindow;
+    const de = d.documentElement;
+    const issues = [];
+    if (de.scrollWidth > de.clientWidth + 1) issues.push({ kind:'가로넘침', by: de.scrollWidth - de.clientWidth });
+    // 손가락 크기 — 보이는 버튼만
+    for (const b of d.querySelectorAll('button')){
+      const cs = win.getComputedStyle(b);
+      if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+      const r = b.getBoundingClientRect();
+      if (r.width < 1 && r.height < 1) continue;
+      if (r.height < 40 || r.width < 40) issues.push({ kind:'작은버튼', id: b.id||b.textContent.slice(0,10), w: Math.round(r.width), h: Math.round(r.height) });
+      if (r.right > de.clientWidth + 1 || r.left < -1) issues.push({ kind:'버튼밖으로', id: b.id||b.textContent.slice(0,10), right: Math.round(r.right) });
+    }
+    // 버튼 위를 다른 것이 덮고 있나 — 가운데 점이 자기 자신인지 본다
+    for (const b of d.querySelectorAll('button')){
+      const cs = win.getComputedStyle(b);
+      if (cs.display === 'none') continue;
+      const r = b.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) continue;
+      const cx = r.left + r.width/2, cy = r.top + r.height/2;
+      if (cx < 0 || cy < 0 || cx > de.clientWidth || cy > win.innerHeight) continue;
+      const top = d.elementFromPoint(cx, cy);
+      if (top && top !== b && !b.contains(top)) issues.push({ kind:'덮임', id: b.id||b.textContent.slice(0,10), by: top.id||top.tagName });
+    }
+    // 웹캠·OLED 가 실제로 크기를 가졌나
+    for (const id of ['camBox','oled']){
+      const e = d.getElementById(id); const r = e.getBoundingClientRect();
+      if (r.width < 60 || r.height < 40) issues.push({ kind:'납작함', id, w: Math.round(r.width), h: Math.round(r.height) });
+    }
+    out[w+'x'+h] = { scrollW: de.scrollWidth, clientW: de.clientWidth, docH: de.scrollHeight, issues };
+    f.remove();
+  }
+  const el = document.createElement('pre');
+  el.id = 'RESULT_JSON';
+  el.textContent = 'RESULT_JSON' + JSON.stringify(out);
+  document.body.appendChild(el);
+}
+run();
+</script></body></html>
