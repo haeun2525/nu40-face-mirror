@@ -62,7 +62,7 @@ export class BoardLink {
    */
   async connect() {
     if (!SERIAL_SUPPORTED) {
-      this.handlers.onError('이 브라우저는 Web Serial을 지원하지 않습니다');
+      this.handlers.onError('This browser does not support Web Serial');
       return false;
     }
 
@@ -76,7 +76,7 @@ export class BoardLink {
         return false;
       }
 
-      this.handlers.onError(`연결 실패: ${err.message}`);
+      this.handlers.onError(`Connection failed: ${err.message}`);
       return false;
     }
   }
@@ -232,7 +232,7 @@ export class BoardLink {
       const data = this._encoder.encode(line);
       // write() 는 프라미스를 돌려준다. try/catch 로는 안 잡히므로 .catch() 를 붙인다.
       this.writer.write(data).catch(() => {
-        this.handlers.onError('보드로 보내지 못했습니다 — 연결이 끊긴 것 같습니다');
+        this.handlers.onError('Could not send to the board — the connection seems to be lost');
         this.disconnect();
       });
 
@@ -242,7 +242,7 @@ export class BoardLink {
 
       return true;
     } catch (err) {
-      this.handlers.onError('보드로 보내지 못했습니다 — 연결이 끊긴 것 같습니다');
+      this.handlers.onError('Could not send to the board — the connection seems to be lost');
       this.disconnect();
       return false;
     }

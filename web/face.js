@@ -101,7 +101,7 @@ export class FaceTracker {
   // ── 준비 ────────────────────────────────────────────────────────────
 
   async init() {
-    this.log('얼굴 인식 도구를 내려받는 중… (처음 한 번은 몇 초 걸립니다)');
+    this.log('Downloading the face tracker… (takes a few seconds the first time)');
     const fileset = await FilesetResolver.forVisionTasks(WASM_URL);
 
     let delegate = 'GPU';
@@ -109,12 +109,12 @@ export class FaceTracker {
       this.landmarker = await this._create(fileset, 'GPU');
     } catch (e) {
       // GPU 가속이 안 되는 환경이면 조용히 CPU 로 내려간다
-      console.log('[NU40] GPU 가속 실패 → CPU 로 전환합니다:', e && e.message);
+      console.log('[NU40] GPU delegate failed → falling back to CPU:', e && e.message);
       delegate = 'CPU';
       this.landmarker = await this._create(fileset, 'CPU');
     }
     this.ready = true;
-    this.log(`얼굴 인식 준비 완료 (${delegate} 사용)`);
+    this.log(`Face tracker ready (using ${delegate})`);
   }
 
   _create(fileset, delegate) {
@@ -141,7 +141,7 @@ export class FaceTracker {
     this.calibUntil = performance.now() + CALIB_MS;
     this.calibSum = {};
     this.calibCount = 0;
-    this.log('무표정으로 2초만 있어주세요 — 기준을 재는 중입니다');
+    this.log('Hold a neutral face for 2 seconds — measuring your baseline');
   }
 
   /**
@@ -180,7 +180,7 @@ export class FaceTracker {
       // 타임스탬프는 반드시 계속 커져야 한다 → performance.now() 사용
       res = this.landmarker.detectForVideo(this.video, performance.now());
     } catch (e) {
-      console.log('[NU40] 인식 건너뜀:', e && e.message);
+      console.log('[NU40] Skipped a frame:', e && e.message);
       return;
     }
 
@@ -240,7 +240,7 @@ export class FaceTracker {
       this.baseline = {};
       for (const k in this.calibSum) this.baseline[k] = this.calibSum[k] / this.calibCount;
       this.calibSum = null;
-      this.log('보정 끝 — 이제 표정을 지어보세요');
+      this.log('Calibration done — now make some faces');
     }
 
     // ── 보정값으로 0~1 재정규화 ────────────────────────────────────
@@ -286,9 +286,9 @@ export class FaceTracker {
       this.matrixChecked = true;
       const ok = Math.abs(m[3]) < 0.01 && Math.abs(m[7]) < 0.01
         && Math.abs(m[11]) < 0.01 && Math.abs(m[15] - 1) < 0.01;
-      console.log(`[NU40] 행렬 열 우선 검사: m[3]=${m[3].toFixed(3)} m[7]=${m[7].toFixed(3)} `
-        + `m[11]=${m[11].toFixed(3)} m[15]=${m[15].toFixed(3)} → ${ok ? '정상' : '비정상(읽는 순서 확인 필요)'}`);
-      if (!ok) this.log('고개 회전 행렬을 읽는 순서가 이상합니다 — 콘솔 로그를 확인하세요', true);
+      console.log(`[NU40] Column-major matrix check: m[3]=${m[3].toFixed(3)} m[7]=${m[7].toFixed(3)} `
+        + `m[11]=${m[11].toFixed(3)} m[15]=${m[15].toFixed(3)} → ${ok ? 'OK' : 'BAD (check the read order)'}`);
+      if (!ok) this.log('The head rotation matrix looks wrong — check the console log', true);
     }
 
     const deg = 180 / Math.PI;

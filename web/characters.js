@@ -132,7 +132,7 @@ function drawAlienOutline(b) {
 //
 //  각 항목의 뜻
 //    name       : 보드 화면과 로그에 뜨는 이름 (영문. 보드에 한글 폰트가 없다)
-//    label      : 웹페이지에 보여줄 한글 이름
+//    label      : name shown on the web page
 //    filled     : true = 얼굴을 꽉 채우고 눈·입을 검정으로 파낸다 (귀여운 방식)
 //    eyeLX/eyeRX: 화면 기준 왼쪽 눈 / 오른쪽 눈의 가로 중심
 //    eyeY       : 두 눈의 세로 중심
@@ -148,7 +148,7 @@ function drawAlienOutline(b) {
 
 export const CHARACTERS = [
   {
-    name: 'CAT', label: '고양이',
+    name: 'CAT', label: 'Cat',
     draw: drawCatOutline, filled: true,
     eyeLX: 50, eyeRX: 78, eyeY: 35,
     eyeW: 20, eyeH: 18, eyeStyle: 0,
@@ -156,7 +156,7 @@ export const CHARACTERS = [
     hasFang: false, hasBrow: true,
   },
   {
-    name: 'DOG', label: '강아지',
+    name: 'DOG', label: 'Dog',
     draw: drawDogOutline, filled: true,
     eyeLX: 52, eyeRX: 76, eyeY: 33,
     eyeW: 16, eyeH: 16, eyeStyle: 0,
@@ -164,7 +164,7 @@ export const CHARACTERS = [
     hasFang: false, hasBrow: true,
   },
   {
-    name: 'ALIEN', label: '외계인',
+    name: 'ALIEN', label: 'Alien',
     draw: drawAlienOutline, filled: true,
     eyeLX: 48, eyeRX: 80, eyeY: 29,
     eyeW: 22, eyeH: 18, eyeStyle: 2,

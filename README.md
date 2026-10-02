@@ -1,3 +1,18 @@
+# NU40 Face Mirror — a pixel character that copies your face
+
+## English quick start
+
+1. **Wire the OLED** (0.96" SSD1306, I2C) to the NU40 DK USER TERMINAL: SDA = P0.26 (pin 25), SCL = P0.27 (pin 26), VCC = 3V3 (pin 27), GND = GND (pin 24).
+2. **Flash the firmware**: open `firmware/nu40_face/nu40_face.ino` in the Arduino IDE (board: NU40 DK, libraries: Adafruit SSD1306 + Adafruit GFX) and upload. The OLED shows `WAITING` / `Open the web page`.
+3. **Open the web page in Chrome or Edge** (Web Serial): `python3 web/serve.py` and go to `http://localhost:8000`, or use the hosted page below.
+4. Allow camera access and keep a neutral face for 2 seconds while it calibrates (**Recalibrate** redoes it).
+5. Click **🔌 Connect board** and pick the board's port. The status bar shows `Board connected` and the character on the OLED copies your face.
+6. Keys: **→ / Space** next face, **←** previous, **R** restart, **F** filming mode. Board buttons: S1 Cat, S2 Dog, S3 Alien, S4 cycles TRACK → DEMO → HOLD.
+
+The webcam video never leaves the browser. The rest of this README is in Korean.
+
+---
+
 # NU40 얼굴 미러 — 표정 따라하는 픽셀 캐릭터
 
 맥북 웹캠으로 내 표정과 고개 방향을 읽어, USB로 연결된 NU40 DK의 0.96" OLED에
@@ -107,7 +122,7 @@ cd web && python3 serve.py
   `@media (max-width: 900px), (hover: none)` 로 폭 조건과 한 덩어리로 묶어 뒀다 — 갈라 쓰지 말 것
 * 900px 이상에서 뜨는 '작은버튼' 은 그냥 둔다. 마우스로 누르는 화면이다
 * `/shot.html` 은 같은 방식으로 폰 폭 화면을 눈으로 보는 페이지다
-* 좁은 화면에서는 `#touchBar`(이전 · 처음부터 · 다음)가 키보드 ←→R 을 대신한다.
+* 좁은 화면에서는 `#touchBar`(Prev · Restart · Next)가 키보드 ←→R 을 대신한다.
   **이 규칙은 미디어쿼리보다 앞에 둬야 한다** — 뒤에 두면 우선순위가 같아서 나중 것이 이겨 계속 숨는다
 
 ---
@@ -115,9 +130,9 @@ cd web && python3 serve.py
 ## 4. 처음 켤 때
 
 1. 크롬이 **카메라 권한**을 물어보면 허용
-2. **"무표정으로 2초만 있어주세요"** — 자동 보정이 돈다. 힘 빼고 가만히 있으면 된다
+2. **"Hold a neutral face for 2 seconds"** — 자동 보정이 돈다. 힘 빼고 가만히 있으면 된다
    - 사람마다 눈·입 크기가 달라서, 이걸 안 하면 "가만히 있는데 웃고 있음"이 뜬다
-   - 언제든 하단 **[다시 보정]** 버튼으로 다시 잴 수 있다
+   - 언제든 하단 **[Recalibrate]** 버튼으로 다시 잴 수 있다
 3. **얼굴을 화면 가운데에 두고 쓴다.** 얼굴이 화면 가장자리로 갈수록
    고개 방향 계산이 뭉개진다 (MediaPipe 쪽 알려진 문제라 코드로 해결할 수 없다)
 
@@ -150,7 +165,7 @@ cd web && python3 serve.py
 
 1. 보드를 USB-C 로 맥에 꽂는다
 2. 아두이노 IDE 로 `firmware/nu40_face/nu40_face.ino` 를 업로드
-3. 웹페이지 오른쪽 위 **[🔌 보드 연결]** 클릭 → 포트 목록에서 보드 선택
+3. 웹페이지 오른쪽 위 **[🔌 Connect board]** 클릭 → 포트 목록에서 보드 선택
    - 포트 고르는 **창**은 버튼을 누른 직후에만 띄울 수 있다 (브라우저 규칙)
    - 포트를 안 고르고 창을 닫는 건 오류가 아니라 그냥 취소다
    - **한 번 고르고 나면 그 다음부터는 자동이다.** 보드를 다시 굽거나 뽑았다 꽂아도
@@ -162,22 +177,22 @@ cd web && python3 serve.py
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│ [미모지]  놀람                          왼눈 11  오른눈 14   │
-│           입을 벌리고 눈썹을 올려봐      입벌림 0  눈크게 1   │
-│           ████████░░░░░░░░  29%          미소  0  눈썹  17   │
-│           미션 3 / 9                     오므림 97 표정번호 0 │
+│ [Memoji]  Surprised                     Eye L 11  Eye R 14   │
+│           Open your mouth and raise…    Mouth 0  Eyes wide 1 │
+│           ████████░░░░░░░░  29%          Smile 0  Brow 17     │
+│           Mission 3 / 9                 Pucker 97  Expr # 0  │
 ├───────────────────────────┬──────────────────────────────────┤
 │                           │                                  │
-│      웹캠 (얼굴 점 표시)   │      OLED 미리보기 128×64        │
-│                           │      [고양이][강아지][외계인]     │
+│      웹캠 (얼굴 점 표시)   │      OLED preview 128×64         │
+│                           │      [Cat][Dog][Alien]            │
 ├───────────────────────────┴──────────────────────────────────┤
-│ 전송 4fps · 보드 연결됨 · 보드 모드: 추적 · 고개 -2°/-8°/2°   │
-│ [다시 보정] [MIRROR] [characters.h 내보내기]                  │
+│ Sending 4fps · Board connected · Board mode: TRACK · Head -2°/-8°/2° │
+│ [Recalibrate] [MIRROR] [Export characters.h]                 │
 └──────────────────────────────────────────────────────────────┘
 ```
 
 - 얼굴 수치 8개는 **위 카드 오른쪽**에 있다. 디버깅의 전부이니 항상 보인다.
-- **보드 모드**는 항상 떠 있다. `추적` 이면 초록, `데모`·`고정` 이면 노랑이다.
+- **보드 모드**는 항상 떠 있다. `TRACK`(추적)이면 초록, `DEMO`(데모)·`HOLD`(고정)이면 노랑이다.
   노란색일 때 표정을 안 따라하는 건 고장이 아니라 그렇게 만든 것이다 (6절 참고).
 
 ### 화면에서 쓰는 키
@@ -289,21 +304,21 @@ Adafruit_SSD1306 display(128, 64, &Wire, -1, 400000, 400000);
    **데모 모드는 맥이 보내는 값을 일부러 무시하고** 보드가 혼자 표정을 순환한다
    (얼굴이 없을 때도 B롤을 찍으려고 그렇게 만들었다). 얼굴이 움직이긴 하는데
    내 표정과 무관하다면 십중팔구 이것이다.
-2. **하단에 '보드 연결됨' 인지.** 보드를 다시 굽거나 뽑았다 꽂으면 포트가 끊긴다.
+2. **하단에 'Board connected' 인지.** 보드를 다시 굽거나 뽑았다 꽂으면 포트가 끊긴다.
    한 번 허가한 포트는 페이지가 **2초마다 알아서 다시 붙으니** 잠깐 기다리면 된다.
-   그래도 안 붙으면 [🔌 보드 연결] 을 다시 누른다.
+   그래도 안 붙으면 [🔌 Connect board] 을 다시 누른다.
 3. **크롬 탭이 앞에 있는지.** 탭이 가려지면 브라우저가 화면 갱신을 멈춰서
    페이지 전체가 멈춘다. 전송도 같이 멈추고, 3초 뒤 보드는 WAITING 으로 넘어간다.
    촬영할 땐 어차피 앞에 두니 문제가 안 되지만, 다른 창에서 확인하려 하면 헷갈린다.
 
-### 포트 목록에 보드가 안 뜸 / [보드 연결] 을 눌러도 아무 일도 안 남
+### 포트 목록에 보드가 안 뜸 / [Connect board] 을 눌러도 아무 일도 안 남
 - **사파리나 파이어폭스로 열었다.** 크롬(또는 엣지)으로 열어라
-- 보드를 뽑았다 꽂으면 포트가 끊긴다. [🔌 보드 연결] 을 다시 누르면 된다
+- 보드를 뽑았다 꽂으면 포트가 끊긴다. [🔌 Connect board] 을 다시 누르면 된다
 - 맥이 보드를 아예 못 잡을 때는 시스템 설정 → 개인정보 보호 및 보안 →
   "액세서리 연결 허용" 을 확인
 
 ### 가만히 있는데 웃고 있음 / 눈이 반쯤 감겨 있음
-보정이 안 맞는 것이다. 하단 **[다시 보정]** 을 누르고 무표정으로 2초 있어라.
+보정이 안 맞는 것이다. 하단 **[Recalibrate]** 을 누르고 무표정으로 2초 있어라.
 (조명이 바뀌었거나 안경을 쓰고 벗었을 때도 다시 잡아주는 게 좋다)
 
 ### 가만히 있는데 캐릭터가 입을 조금 벌리고 있음
@@ -378,7 +393,7 @@ export const HEAD_SIGN = { yaw: 1, pitch: -1, roll: -1 };
    `eyeStyle` 로 모양을 고른다 — `0`=반짝이 하나, `1`=고양이 슬릿 눈, `2`=반짝이 두 개(큰 눈용).
 2. 브라우저를 새로고침하면 바로 반영된다. 미리보기로 확인하며 다듬는다
    - 여러 표정을 한 번에 보고 싶으면: `node tools/preview.mjs` → `preview_out/all.png`
-3. 마음에 들면 웹페이지 하단 **[characters.h 내보내기]** 클릭
+3. 마음에 들면 웹페이지 하단 **[Export characters.h]** 클릭
 4. 내려받은 `characters.h` 를 `firmware/nu40_face/characters.h` 에 덮어쓴다
 5. 아두이노 IDE 에서 다시 업로드
 

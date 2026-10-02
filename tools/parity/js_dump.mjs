@@ -1,4 +1,4 @@
-// main.cpp 와 똑같은 표정 목록을 웹 렌더러로 그려서 16진수로 뱉는다
+// Renders the same pose list as main.cpp with the web renderer and prints it as hex
 import { newBuf, renderFace } from '../../web/render.js';
 import { CHARACTERS } from '../../web/characters.js';
 const K = ['eyeL','eyeR','open','smile','brow','wide','pucker','hx','hy','hr','expr'];

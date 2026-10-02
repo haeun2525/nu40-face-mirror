@@ -1,41 +1,41 @@
 /*
- * NU40 DK 보드 I2C 디바이스 스캐너
- * 이 스케치는 화면이 안 켜질 때 제일 먼저 굽는 스케치다.
+ * NU40 DK board I2C device scanner
+ * Flash this sketch first when the screen stays dark.
  *
- * === 배선표 ===
- * OLED SDA = P0.26 (USER TERMINAL 25번)   SCL = P0.27 (26번)
- * OLED VCC = 3V3 (27번)                   GND = GND (24번)
+ * === Wiring ===
+ * OLED SDA = P0.26 (USER TERMINAL pin 25)   SCL = P0.27 (pin 26)
+ * OLED VCC = 3V3 (pin 27)               GND = GND (pin 24)
  */
 
 #include <Wire.h>
 
-// 핀맵 배열 접근용 외부 선언
+// extern declaration to access the pin map array
 extern const uint32_t g_ADigitalPinMap[];
 
 void setup() {
-  // 시리얼 포트 시작, 최대 3초 대기
+  // start serial, wait up to 3 seconds
   uint32_t t0 = millis();
   Serial.begin(115200);
   while (!Serial && millis() - t0 < 3000) {}
 
-  Serial.println(F("\n=== NU40 DK I2C 스캔 시작 ===\n"));
+  Serial.println(F("\n=== NU40 DK I2C scan start ===\n"));
 
-  // === 핀맵 출력 ===
-  Serial.println(F("--- 보드 핀 매핑 (총 48개) ---"));
+  // === print pin map ===
+  Serial.println(F("--- Board pin map (48 total) ---"));
   for (int i = 0; i < PINS_COUNT; i++) {
     uint32_t pin_val = g_ADigitalPinMap[i];
 
-    // 포트와 비트 계산
+    // compute port and bit
     char port = 'P';
     uint8_t port_num = 0;
-    uint8_t pin_num = pin_val & 0x1F;  // 하위 5비트 = 핀 번호
+    uint8_t pin_num = pin_val & 0x1F;  // low 5 bits = pin number
     if (pin_val >= 32) {
       port_num = 1;
     } else {
       port_num = 0;
     }
 
-    // 한 줄에 4개씩 묶어 출력
+    // print 4 per line
     if (i % 4 == 0 && i != 0) {
       Serial.println();
     }
@@ -43,7 +43,7 @@ void setup() {
       Serial.print(F("  "));
     }
 
-    Serial.print(F("아두이노 "));
+    Serial.print(F("Arduino "));
     Serial.print(i);
     Serial.print(F(" -> P"));
     Serial.print(port_num);
@@ -53,7 +53,7 @@ void setup() {
   }
   Serial.println(F("\n"));
 
-  // === SDA / SCL 정보 출력 ===
+  // === print SDA / SCL info ===
   Serial.print(F("PIN_WIRE_SDA = "));
   Serial.print(PIN_WIRE_SDA);
   Serial.print(F(" (P0."));
@@ -68,38 +68,38 @@ void setup() {
 
   Serial.println();
 
-  // Wire 초기화
+  // init Wire
   Wire.begin();
 
-  Serial.println(F("--- I2C 스캔 시작 (1~126) ---\n"));
+  Serial.println(F("--- I2C scan start (1~126) ---\n"));
 }
 
 void loop() {
   int found_count = 0;
 
-  // 1~126 주소 스캔
+  // scan addresses 1~126
   for (uint8_t addr = 1; addr < 127; addr++) {
     Wire.beginTransmission(addr);
     if (Wire.endTransmission() == 0) {
       Serial.print(F("0x"));
       if (addr < 0x10) Serial.print(F("0"));
       Serial.print(addr, HEX);
-      Serial.println(F(" 에서 응답"));
+      Serial.println(F(" responded"));
       found_count++;
     }
   }
 
-  // 결과 출력
+  // print results
   Serial.println();
   if (found_count == 0) {
-    Serial.println(F("아무것도 못 찾음 — SDA/SCL/3V3/GND 4가닥을 다시 확인하세요."));
+    Serial.println(F("Nothing found - re-check the 4 wires SDA/SCL/3V3/GND."));
   } else {
     Serial.print(found_count);
-    Serial.println(F("개 디바이스를 찾았습니다."));
+    Serial.println(F(" device(s) found."));
   }
 
-  Serial.println(F("\n안내: OLED는 보통 0x3C 이고, 0x3D 로 잡히면 펌웨어의 주소 상수를 0x3D 로 바꾸세요."));
-  Serial.println(F("3초 후 다시 스캔합니다...\n"));
+  Serial.println(F("\nNote: OLEDs are usually 0x3C. If yours shows up at 0x3D, change the address constant in the firmware to 0x3D."));
+  Serial.println(F("Scanning again in 3 seconds...\n"));
 
   delay(3000);
 }

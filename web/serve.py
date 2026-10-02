@@ -38,8 +38,8 @@ class NoCacheHandler(http.server.SimpleHTTPRequestHandler):
 if __name__ == '__main__':
     socketserver.TCPServer.allow_reuse_address = True
     with socketserver.TCPServer(('127.0.0.1', PORT), NoCacheHandler) as httpd:
-        print(f'크롬에서 http://localhost:{PORT} 을 여세요  (멈추려면 Ctrl+C)')
+        print(f'Open http://localhost:{PORT} in Chrome  (Ctrl+C to stop)')
         try:
             httpd.serve_forever()
         except KeyboardInterrupt:
-            print('\n서버를 멈췄습니다')
+            print('\nServer stopped')

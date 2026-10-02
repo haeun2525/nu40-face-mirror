@@ -1,5 +1,5 @@
-// 캐릭터를 PNG로 뽑아 눈으로 확인하는 도구 (보드에 굽지 않고 그림을 확정하기 위한 것)
-//   실행: node tools/preview.mjs
+// Renders the characters to PNG for a visual check (to finalize the art without flashing the board)
+//   Run: node tools/preview.mjs
 import zlib from 'node:zlib';
 import fs from 'node:fs';
 import { newBuf, renderFace, getPx } from '../web/render.js';
@@ -35,16 +35,16 @@ const P = (o = {}) => Object.assign(
   { eyeL: 0, eyeR: 0, open: 0, smile: 0, brow: 0, wide: 0, pucker: 0, hx: 0, hy: 0, hr: 0, expr: 0 }, o);
 
 const POSES = [
-  ['무표정', P()],
-  ['미소', P({ smile: 75, open: 10 })],
-  ['놀람', P({ open: 70, brow: 80, wide: 80 })],
-  ['윙크', P({ eyeL: 100, eyeR: 0, smile: 50 })],
-  ['찡그림', P({ brow: -90, smile: -40, eyeL: 30, eyeR: 30 })],
-  ['뽀뽀', P({ pucker: 85 })],
-  ['슬픔', P({ smile: -70, brow: 55, eyeL: 25, eyeR: 25 })],
-  ['메롱', P({ open: 60, eyeL: 95, eyeR: 95, smile: 40, expr: 8 })],
-  ['잠', P({ eyeL: 100, eyeR: 100, open: 15 })],
-  ['고개', P({ smile: 40, hx: 40, hy: -25, hr: 25 })],
+  ['neutral', P()],
+  ['smile', P({ smile: 75, open: 10 })],
+  ['surprised', P({ open: 70, brow: 80, wide: 80 })],
+  ['wink', P({ eyeL: 100, eyeR: 0, smile: 50 })],
+  ['frown', P({ brow: -90, smile: -40, eyeL: 30, eyeR: 30 })],
+  ['kiss', P({ pucker: 85 })],
+  ['sad', P({ smile: -70, brow: 55, eyeL: 25, eyeR: 25 })],
+  ['tongue', P({ open: 60, eyeL: 95, eyeR: 95, smile: 40, expr: 8 })],
+  ['sleep', P({ eyeL: 100, eyeR: 100, open: 15 })],
+  ['head', P({ smile: 40, hx: 40, hy: -25, hr: 25 })],
 ];
 
 const cols = POSES.length, rows = CHARACTERS.length;
@@ -67,4 +67,4 @@ for (let r = 0; r < rows; r++) {
   }
 }
 writePNG(new URL('../preview_out/all.png', import.meta.url).pathname, W, H, rgb);
-console.log('저장: preview_out/all.png  (가로=' + POSES.map(p => p[0]).join(' / ') + ')');
+console.log('Saved: preview_out/all.png  (columns=' + POSES.map(p => p[0]).join(' / ') + ')');

@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NU40 얼굴 미러 — 표정 따라하는 픽셀 냥이</title>
-<meta name="description" content="웹캠으로 내 표정을 읽어 픽셀 냥이가 그대로 따라 합니다. 설치 없이 브라우저에서 바로. 영상은 밖으로 나가지 않습니다.">
-<meta property="og:title" content="NU40 얼굴 미러 — 표정 따라하는 픽셀 냥이">
-<meta property="og:description" content="웹캠으로 내 표정을 읽어 픽셀 냥이가 그대로 따라 합니다. 설치 없이 브라우저에서 바로.">
+<title>NU40 Face Mirror — a pixel cat that copies your face</title>
+<meta name="description" content="Your webcam reads your expression and a pixel cat copies it. Runs right in the browser, nothing to install. Video never leaves your computer.">
+<meta property="og:title" content="NU40 Face Mirror — a pixel cat that copies your face">
+<meta property="og:description" content="Your webcam reads your expression and a pixel cat copies it. Runs right in the browser, nothing to install.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%B1%3C/text%3E%3C/svg%3E">
 <style>
@@ -66,7 +66,7 @@
     display: grid; grid-template-columns: 1fr 1fr; gap: 3px 14px;
   }
   .bar { display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
-  .bar .k { width: 52px; color: var(--dim); font-size: 11px; }
+  .bar .k { width: 60px; color: var(--dim); font-size: 11px; }
   .bar .t { flex: 1; height: 6px; background: #0f1420; border-radius: 3px; overflow: hidden; }
   .bar .t i { display: block; height: 100%; background: var(--on); width: 0%; }
   .bar .v { width: 26px; text-align: right; font-size: 11px; }
@@ -229,27 +229,27 @@
   <div id="mission">
     <div id="memoji">😐</div>
     <div id="mInfo">
-      <div id="mName">준비 중…</div>
-      <div id="mHint">카메라 권한을 허용해주세요</div>
+      <div id="mName">Getting ready…</div>
+      <div id="mHint">Please allow camera access</div>
       <div id="gaugeWrap"><div id="gauge"></div></div>
-      <div id="mMeta"><span id="mCount">미션 1 / 9</span><span id="mScore">0%</span></div>
+      <div id="mMeta"><span id="mCount">Mission 1 / 9</span><span id="mScore">0%</span></div>
       <div id="memojiNote"></div>
     </div>
     <div id="barGrid"></div>
-    <button id="connectBtn" class="primary">🔌 보드 연결</button>
+    <button id="connectBtn" class="primary">🔌 Connect board</button>
   </div>
 
 
   <!-- 키보드가 없는 화면에서 미션을 넘기는 줄 (좁을 때만 보인다) -->
   <div id="touchBar">
-    <button id="tPrev">← 이전</button>
-    <button id="tReset">처음부터</button>
-    <button id="tNext">다음 →</button>
+    <button id="tPrev">← Prev</button>
+    <button id="tReset">Restart</button>
+    <button id="tNext">Next →</button>
   </div>
   <!-- ───────────── 웹캠 + OLED 미리보기 ───────────── -->
   <div id="stage">
     <div class="card">
-      <h2>웹캠 (이 영상은 브라우저 밖으로 나가지 않습니다)</h2>
+      <h2>Webcam (this video never leaves your browser)</h2>
       <div class="fit">
         <div id="camBox">
           <video id="cam" playsinline muted></video>
@@ -258,7 +258,7 @@
       </div>
     </div>
     <div class="card">
-      <h2>OLED 미리보기 · 128×64 (보드 화면과 픽셀 단위로 같습니다)</h2>
+      <h2>OLED preview · 128×64 (pixel-identical to the board screen)</h2>
       <div class="fit"><canvas id="oled" width="1024" height="512"></canvas></div>
       <div id="chars"></div>
     </div>
@@ -266,14 +266,14 @@
 
   <!-- ───────────── 상태 줄 ───────────── -->
   <div id="status">
-    <span id="stFps">전송 0fps</span><span class="sep">·</span>
-    <span id="stBoard">보드 연결 안 됨</span><span class="sep">·</span>
-    <span id="stMode">보드 모드 ?</span><span class="sep">·</span>
-    <span id="stHead">고개 0° / 0° / 0°</span>
-    <button id="calibBtn">다시 보정</button>
+    <span id="stFps">Sending 0fps</span><span class="sep">·</span>
+    <span id="stBoard">Board not connected</span><span class="sep">·</span>
+    <span id="stMode">Board mode ?</span><span class="sep">·</span>
+    <span id="stHead">Head 0° / 0° / 0°</span>
+    <button id="calibBtn">Recalibrate</button>
     <button id="mirrorBtn" class="on">MIRROR</button>
-    <button id="exportBtn">characters.h 내보내기</button>
-    <span class="hint">← → =표정 넘기기 · R=처음부터 · F=촬영 모드</span>
+    <button id="exportBtn">Export characters.h</button>
+    <span class="hint">← → = switch face · R = restart · F = filming mode</span>
   </div>
 </div>
 
@@ -307,9 +307,9 @@ function toast(msg, isErr) {
   clearTimeout(toastTimer);
   if (!isErr) toastTimer = setTimeout(() => { t.style.display = 'none'; }, 4000);
 }
-window.addEventListener('error', (e) => toast('문제가 생겼습니다: ' + e.message, true));
+window.addEventListener('error', (e) => toast('Something went wrong: ' + e.message, true));
 window.addEventListener('unhandledrejection', (e) =>
-  toast('문제가 생겼습니다: ' + ((e.reason && e.reason.message) || e.reason), true));
+  toast('Something went wrong: ' + ((e.reason && e.reason.message) || e.reason), true));
 
 // ── 화면 요소 ────────────────────────────────────────────────────────
 const video = $('cam');
@@ -344,8 +344,8 @@ setChar(0);
 
 // ── 파라미터 막대 ────────────────────────────────────────────────────
 const BAR_KEYS = [
-  ['eyeL', '왼눈 감김'], ['eyeR', '오른눈'], ['open', '입 벌림'], ['wide', '눈 크게'],
-  ['smile', '미소'], ['brow', '눈썹'], ['pucker', '오므림'], ['expr', '표정번호'],
+  ['eyeL', 'Eye L'], ['eyeR', 'Eye R'], ['open', 'Mouth'], ['wide', 'Eyes wide'],
+  ['smile', 'Smile'], ['brow', 'Brow'], ['pucker', 'Pucker'], ['expr', 'Expr #'],
 ];
 const barEls = {};
 for (const [k, label] of BAR_KEYS) {
@@ -363,46 +363,46 @@ $('mirrorBtn').onclick = () => {
   $('mirrorBtn').classList.toggle('on', tracker.mirror);
   video.style.transform = tracker.mirror ? 'scaleX(-1)' : 'none';
   mesh.style.transform = video.style.transform;
-  toast(tracker.mirror ? '거울 모드 켬' : '거울 모드 끔');
+  toast(tracker.mirror ? 'Mirror mode on' : 'Mirror mode off');
 };
 video.style.transform = 'scaleX(-1)';
 mesh.style.transform = 'scaleX(-1)';
 
 $('exportBtn').onclick = () => {
   const n = downloadHeader();
-  toast(`characters.h 를 내려받았습니다 (${n}글자). firmware/nu40_face/ 에 덮어쓰세요.`);
+  toast(`Downloaded characters.h (${n} chars). Copy it over firmware/nu40_face/.`);
 };
 
 // ── 보드 연결 ────────────────────────────────────────────────────────
 const board = new BoardLink({
-  onReady: () => toast('보드 준비 완료'),
+  onReady: () => toast('Board ready'),
   onButton: (n) => {
-    if (n < 3) { setChar(n); toast(`보드 버튼 ${n + 1} → ${CHARACTERS[n].label}`); }
-    else toast('보드 버튼 4 → 모드 전환');
+    if (n < 3) { setChar(n); toast(`Board button ${n + 1} → ${CHARACTERS[n].label}`); }
+    else toast('Board button 4 → switch mode');
   },
   onMode: (n) => {
     boardMode = n;
     showMode();
     // 추적 모드가 아니면 왜 표정을 안 따라하는지 분명히 알려준다
-    toast(n === 0 ? '보드 모드: 추적 — 이제 표정을 따라합니다'
-      : n === 1 ? '보드 모드: 데모 — 보드가 혼자 표정을 만듭니다 (맥 값 무시). S4로 넘기세요'
-      : '보드 모드: 고정 — 화면이 멈춰 있습니다 (클로즈업용). S4로 넘기세요', n !== 0);
+    toast(n === 0 ? 'Board mode: TRACK — now copying your face'
+      : n === 1 ? 'Board mode: DEMO — the board makes faces on its own (ignores the computer). Press S4 to switch'
+      : 'Board mode: HOLD — the screen is frozen (for close-ups). Press S4 to switch', n !== 0);
   },
-  onError: (m) => toast('보드: ' + m, true),
+  onError: (m) => toast('Board: ' + m, true),
   onStatus: (c) => {
-    $('stBoard').textContent = c ? '보드 연결됨' : '보드 연결 끊김 (자동으로 다시 붙는 중…)';
+    $('stBoard').textContent = c ? 'Board connected' : 'Board disconnected (reconnecting automatically…)';
     if (!c) { boardMode = -1; showMode(); }
-    if (!c) toast('보드 연결이 끊겼습니다 — 자동으로 다시 붙습니다', true);
-    else toast('보드에 연결되었습니다');
-    $('connectBtn').textContent = c ? '🔌 연결 해제' : '🔌 보드 연결';
+    if (!c) toast('Board disconnected — reconnecting automatically', true);
+    else toast('Connected to the board');
+    $('connectBtn').textContent = c ? '🔌 Disconnect' : '🔌 Connect board';
   },
 });
 
 /** 보드가 지금 어느 모드인지 하단에 계속 띄운다 */
 function showMode() {
   const el = $('stMode');
-  if (!board.connected || boardMode < 0) { el.textContent = '보드 모드 ?'; el.style.color = ''; return; }
-  el.textContent = '보드 모드: ' + ['추적', '데모', '고정'][boardMode];
+  if (!board.connected || boardMode < 0) { el.textContent = 'Board mode ?'; el.style.color = ''; return; }
+  el.textContent = 'Board mode: ' + ['TRACK', 'DEMO', 'HOLD'][boardMode];
   // 추적이 아니면 눈에 띄게 — 이때는 표정을 안 따라하는 게 정상 동작이다
   el.style.color = boardMode === 0 ? 'var(--ok)' : 'var(--warn)';
 }
@@ -410,13 +410,13 @@ function showMode() {
 $('connectBtn').onclick = async () => {
   if (board.connected) { await board.disconnect(); return; }
   if (!SERIAL_SUPPORTED) {
-    toast('이 브라우저에서는 보드에 연결할 수 없습니다 — 크롬(또는 엣지)으로 열어주세요. '
-      + '미리보기와 표정 인식은 그대로 됩니다.', true);
+    toast('This browser cannot connect to the board — please open the page in Chrome (or Edge). '
+      + 'The preview and face tracking still work.', true);
     return;
   }
   // requestPort() 는 사용자가 버튼을 누른 직후에만 쓸 수 있다. 자동 연결은 불가능하다.
   const ok = await board.connect();
-  if (!ok && SERIAL_SUPPORTED) toast('포트를 고르지 않아 연결을 취소했습니다');
+  if (!ok && SERIAL_SUPPORTED) toast('No port selected — connection cancelled');
 };
 
 // 한 번 허가한 포트는 창 없이 다시 열 수 있다.
@@ -429,31 +429,31 @@ if (SERIAL_SUPPORTED) {
 }
 
 if (!SERIAL_SUPPORTED) {
-  $('stBoard').textContent = '보드 연결 불가 (크롬/엣지 아님)';
-  toast('Web Serial 은 크롬과 엣지에서만 됩니다. 사파리·파이어폭스에서는 보드 연결이 안 되지만, '
-    + '표정 인식과 미리보기는 그대로 쓸 수 있습니다.');
+  $('stBoard').textContent = 'Board unavailable (not Chrome/Edge)';
+  toast('Web Serial only works in Chrome and Edge. Safari and Firefox cannot connect to the board, '
+    + 'but face tracking and the preview still work.');
 }
 
 // ── 미모지 이미지 ────────────────────────────────────────────────────
-const MEMOJI_HOW = `아이폰에서 미모지 스티커 뽑는 법 (iOS 13 이상)
-1. 메모(Notes) 앱에서 새 메모 열기
-2. 키보드의 이모지 아이콘 → 오른쪽으로 밀어 점 3개(···) → 미모지 스티커
-3. 위로 밀어 전체 스티커 보기 → 원하는 표정을 메모에 넣기
-4. 메모 안의 스티커를 눌러 전체화면 → 왼쪽 아래 공유 → 이미지 저장
-5. 에어드롭으로 맥에 보낸 뒤 web/memoji/ 에 아래 이름으로 넣기
+const MEMOJI_HOW = `How to export Memoji stickers from an iPhone (iOS 13+)
+1. Open a new note in the Notes app
+2. Tap the emoji key on the keyboard → swipe right to the three dots (···) → Memoji stickers
+3. Swipe up to see all stickers → put the face you want into the note
+4. Tap the sticker in the note to go full screen → Share (bottom left) → Save Image
+5. AirDrop it to your Mac and put it in web/memoji/ with these names
 
   ${MISSIONS.map(m => m.memoji).join('  ·  ')}
 
-투명 배경 정사각 PNG 면 제일 예쁩니다. 안 넣어도 이모지로 잘 돌아갑니다.
-(App Store 에서 받은 서드파티 스티커는 이 방법이 안 됩니다. 미모지 기본 스티커만 됩니다)`;
+Square PNGs with a transparent background look best. Without them the page uses emoji and works fine.
+(Third-party sticker packs from the App Store don't work this way — only the built-in Memoji stickers.)`;
 
 probeMemoji().then(({ found, total }) => {
   if (found === 0) {
-    $('memojiNote').innerHTML = '이모지로 표시 중 (미모지 이미지 없음 — 없어도 정상입니다) '
-      + '<button id="howBtn">미모지 넣는 법</button>';
+    $('memojiNote').innerHTML = 'Showing emoji (no Memoji images — that is fine) '
+      + '<button id="howBtn">How to add Memoji</button>';
   } else if (found < total) {
-    $('memojiNote').innerHTML = `미모지 ${found}/${total}장만 있음 → 없는 건 이모지로 표시 중 `
-      + '<button id="howBtn">넣는 방법</button>';
+    $('memojiNote').innerHTML = `Only ${found}/${total} Memoji images → showing emoji for the rest `
+      + '<button id="howBtn">How to add</button>';
   } else {
     $('memojiNote').textContent = '';
   }
@@ -471,17 +471,17 @@ function showMission() {
   const m = runner.current;
   if (!m) {
     $('done').style.display = 'block';
-    $('done').innerHTML = `9개 표정 전부 성공! <b>${runner.elapsed}초</b><br>`
-      + `<span style="color:#8b95a8;font-size:14px">R 또는 ‘처음부터’ 를 누르면 다시 시작합니다</span>`;
-    $('mName').textContent = '완료!';
-    $('mHint').textContent = 'R = 처음부터';
+    $('done').innerHTML = `All 9 faces done! <b>${runner.elapsed}s</b><br>`
+      + `<span style="color:#8b95a8;font-size:14px">Press R or ‘Restart’ to play again</span>`;
+    $('mName').textContent = 'Done!';
+    $('mHint').textContent = 'R = restart';
     $('memoji').textContent = '🎉';
     return;
   }
   $('done').style.display = 'none';
   $('mName').textContent = m.name;
   $('mHint').textContent = m.hint;
-  $('mCount').textContent = `미션 ${runner.index + 1} / ${MISSIONS.length}`;
+  $('mCount').textContent = `Mission ${runner.index + 1} / ${MISSIONS.length}`;
 
   // 미모지 PNG 가 있으면 이미지, 없으면 조용히 이모지
   const box = $('memoji');
@@ -507,12 +507,12 @@ function flashCheck() {
 addEventListener('keydown', (e) => {
   if (e.code === 'Space' || e.code === 'ArrowRight') {
     e.preventDefault();
-    if (!runner.done) { runner.next(); showMission(); toast('다음 표정으로'); }
+    if (!runner.done) { runner.next(); showMission(); toast('Next face'); }
   } else if (e.code === 'ArrowLeft') {
     e.preventDefault();
-    if (runner.index > 0) { runner.prev(); showMission(); toast('이전 표정으로'); }
+    if (runner.index > 0) { runner.prev(); showMission(); toast('Previous face'); }
   } else if (e.key === 'r' || e.key === 'R') {
-    runner.reset(); showMission(); toast('처음부터 다시 시작');
+    runner.reset(); showMission(); toast('Starting over');
   } else if (e.key === 'f' || e.key === 'F') {
     document.body.classList.toggle('shoot');
   }
@@ -521,16 +521,16 @@ addEventListener('keydown', (e) => {
 
 // ── 키보드 대신 누르는 버튼 (좁은 화면) ──────────────────────────────
 // 미션은 표정이 통과하면 저절로 넘어간다. 이 버튼들은 건너뛰기·되돌리기용이다.
-$('tNext').onclick = () => { if (!runner.done) { runner.next(); showMission(); toast('다음 표정으로'); } };
-$('tPrev').onclick = () => { if (runner.index > 0) { runner.prev(); showMission(); toast('이전 표정으로'); } };
-$('tReset').onclick = () => { runner.reset(); showMission(); toast('처음부터 다시 시작'); };
+$('tNext').onclick = () => { if (!runner.done) { runner.next(); showMission(); toast('Next face'); } };
+$('tPrev').onclick = () => { if (runner.index > 0) { runner.prev(); showMission(); toast('Previous face'); } };
+$('tReset').onclick = () => { runner.reset(); showMission(); toast('Starting over'); };
 
 // ── 시작 ─────────────────────────────────────────────────────────────
 (async function start() {
   try {
     await tracker.init();
   } catch (err) {
-    toast('얼굴 인식 도구를 못 불러왔습니다 — 인터넷 연결과 file:// 이 아닌지 확인하세요. '
+    toast('Could not load the face tracker — check your internet connection and that the page is not opened via file://. '
       + '(' + err.message + ')', true);
     return;
   }
@@ -543,8 +543,8 @@ $('tReset').onclick = () => { runner.reset(); showMission(); toast('처음부터
   }).catch((err) => {
     // 카메라가 안 켜져도 페이지는 계속 살아 있어야 한다.
     // 미리보기와 캐릭터 다듬기는 카메라 없이도 할 수 있다.
-    toast('카메라를 못 켰습니다 — 주소창 왼쪽 자물쇠에서 카메라 권한을 허용한 뒤 새로고침하세요. '
-      + '(' + err.name + ') 그동안 미리보기와 캐릭터 다듬기는 그대로 됩니다.', true);
+    toast('Could not start the camera — allow camera access from the lock icon left of the address bar, then reload. '
+      + '(' + err.name + ') Meanwhile the preview and character editing still work.', true);
   });
 })();
 
@@ -560,7 +560,7 @@ function loop() {
   try {
     tracker.update();
   } catch (err) {
-    toast('인식 중 문제: ' + err.message, true);
+    toast('Tracking error: ' + err.message, true);
     return;
   }
 
@@ -576,7 +576,7 @@ function loop() {
     if (runner.index !== before) {
       flashCheck();                       // 화면 가운데에 체크 ✓
       showMission();
-      if (runner.done) toast(`전부 성공! ${runner.elapsed}초`);
+      if (runner.done) toast(`All done! ${runner.elapsed}s`);
     }
   }
 
@@ -619,22 +619,22 @@ function updateBars(bp, p) {
     barEls[k].fill.style.width = Math.min(100, pct) + '%';
     barEls[k].val.textContent = v;
   }
-  $('stFps').textContent = `전송 ${board.fps}fps`;
+  $('stFps').textContent = `Sending ${board.fps}fps`;
   $('stHead').textContent =
-    `고개 ${Math.round(p.yaw)}° / ${Math.round(p.pitch)}° / ${Math.round(p.roll)}°`;
+    `Head ${Math.round(p.yaw)}° / ${Math.round(p.pitch)}° / ${Math.round(p.roll)}°`;
 
   const pct = Math.round((runner.done ? 1 : runner.score) * 100);
   const pass = !runner.done && runner.score >= PASS_SCORE;
   $('gauge').style.width = pct + '%';
   $('gauge').classList.toggle('pass', pass);
   $('mScore').textContent = pct + '%'
-    + (pass ? ` · 유지 ${Math.round(runner.holdRatio * 100)}%` : '');
+    + (pass ? ` · hold ${Math.round(runner.holdRatio * 100)}%` : '');
   const sg = $('shootGauge');
   sg.firstElementChild.style.width = pct + '%';
   sg.classList.toggle('pass', pass);
 
   if (tracker.calibrating) {
-    $('mHint').textContent = '무표정으로 가만히 있어주세요… (보정 중)';
+    $('mHint').textContent = 'Keep a neutral face and hold still… (calibrating)';
   }
 }
 </script>

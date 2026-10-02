@@ -27,7 +27,7 @@ const pose = (o) => Object.assign(
 
 export const MISSIONS = [
   {
-    id: 1, name: '무표정', hint: '힘 빼고 가만히 있어봐',
+    id: 1, name: 'Neutral', hint: 'Relax and hold still',
     memoji: '01_neutral.png', emoji: '😐', holdMs: 500,
     pose: pose({}),
     score(p) {
@@ -37,19 +37,19 @@ export const MISSIONS = [
     },
   },
   {
-    id: 2, name: '활짝 웃기', hint: '입꼬리를 크게 올려봐',
+    id: 2, name: 'Big smile', hint: 'Pull the corners of your mouth way up',
     memoji: '02_smile.png', emoji: '😄', holdMs: 500,
     pose: pose({ smile: 80, open: 25, eyeL: 20, eyeR: 20 }),
     score(p) { return cl(p.smile / 0.50); },
   },
   {
-    id: 3, name: '놀람', hint: '입을 벌리고 눈썹을 올려봐',
+    id: 3, name: 'Surprised', hint: 'Open your mouth and raise your eyebrows',
     memoji: '03_surprise.png', emoji: '😮', holdMs: 500,
     pose: pose({ open: 75, brow: 85, wide: 80 }),
     score(p) { return avg(cl(p.open / 0.42), cl(p.browUp / 0.32)); },
   },
   {
-    id: 4, name: '윙크', hint: '한쪽 눈만 감아봐 (제일 어렵다 — 안 되면 → 로 넘기기)',
+    id: 4, name: 'Wink', hint: 'Close just one eye (the hardest one — press → to skip)',
     memoji: '04_wink.png', emoji: '😉', holdMs: 500, skippable: true,
     pose: pose({ eyeL: 100, eyeR: 0, smile: 55 }),
     score(p) {
@@ -59,7 +59,7 @@ export const MISSIONS = [
     },
   },
   {
-    id: 5, name: '찡그림', hint: '눈썹을 콱 내려서 인상 써봐',
+    id: 5, name: 'Frown', hint: 'Pull your eyebrows down hard and scowl',
     memoji: '05_angry.png', emoji: '😣', holdMs: 500,
     pose: pose({ brow: -90, smile: -45, eyeL: 30, eyeR: 30 }),
     // 눈썹 내리기(browDown)는 사람에 따라 값이 잘 안 올라간다.
@@ -69,7 +69,7 @@ export const MISSIONS = [
   {
     // 읽는 값이 mouthPucker(입을 오므려 내미는 모양)라서 '뽀뽀'가 맞다.
     // 뾰로통(시무룩)은 이것과 다른 표정이라 이름을 바꿨다.
-    id: 6, name: '뽀뽀', hint: '입을 오므려서 쭉 내밀어봐',
+    id: 6, name: 'Kiss', hint: 'Pucker your lips and push them out',
     memoji: '06_kiss.png', emoji: '😗', holdMs: 500,
     pose: pose({ pucker: 90 }),
     score(p) {
@@ -77,7 +77,7 @@ export const MISSIONS = [
     },
   },
   {
-    id: 7, name: '슬픔', hint: '눈썹 안쪽(미간 쪽)을 팔자로 올려봐 — 입은 웃지만 않으면 됩니다',
+    id: 7, name: 'Sad', hint: 'Raise the inner ends of your eyebrows — just don\'t smile',
     memoji: '07_sad.png', emoji: '🥺', holdMs: 500,
     pose: pose({ smile: -75, brow: 60, eyeL: 25, eyeR: 25 }),
     /*
@@ -101,7 +101,7 @@ export const MISSIONS = [
     },
   },
   {
-    id: 8, name: '메롱', hint: '입 벌리고 두 눈 감아봐 (혀는 캐릭터가 알아서 내민다)',
+    id: 8, name: 'Tongue out', hint: 'Open your mouth and close both eyes (the character sticks its tongue out)',
     memoji: '08_tongue.png', emoji: '😝', holdMs: 500,
     pose: pose({ open: 65, eyeL: 95, eyeR: 95, smile: 45, expr: 8 }),
     score(p) {
@@ -109,7 +109,7 @@ export const MISSIONS = [
     },
   },
   {
-    id: 9, name: '잠자기', hint: '두 눈을 꼭 감고 1초만 버텨',
+    id: 9, name: 'Sleep', hint: 'Shut both eyes tight and hold for 1 second',
     memoji: '09_sleep.png', emoji: '😴', holdMs: 1000,
     pose: pose({ eyeL: 100, eyeR: 100, open: 18, smile: 15 }),
     score(p) { return cl(Math.min(p.eyeL, p.eyeR) / 0.80); },
